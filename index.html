@@ -1,114 +1,1002 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goku - Batalha das Estrelas</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goku - Batalha das Estrelas</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #090018;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow: hidden;
+}
+
+h1 {
+    color: #ffd000;
+    margin: 10px 0;
+}
+
+#hud {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+#game {
+    display: block;
+    margin: auto;
+    background: #101040;
+    border: 3px solid #ffb300;
+    max-width: 95vw;
+    max-height: 70vh;
+}
+
+#menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.box {
+    background: #211044;
+    border: 3px solid #ffd000;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 90%;
+}
+
+button {
+    border: 0;
+    border-radius: 10px;
+    padding: 15px 30px;
+    margin-top: 15px;
+    background: #ffd000;
+    color: #111;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#mobile {
+    margin-top: 8px;
+}
+
+#mobile button {
+    width: 60px;
+    height: 50px;
+    padding: 5px;
+    margin: 3px;
+}
+
+#attack {
+    width: 150px !important;
+}
+
+@media (min-width: 700px) {
+    #mobile {
+        display: none;
+    }
+}
+</style>
 </head>
+
 <body>
 
-<div class="game-wrapper">
+<h1>⚡ GOKU: BATALHA DAS ESTRELAS ⭐</h1>
 
-    <h1>⚡ GOKU - BATALHA DAS ESTRELAS ⭐</h1>
-
-    <div class="hud">
-        <div>⭐ Pontos: <span id="score">0</span></div>
-        <div>❤️ Vidas: <span id="lives">3</span></div>
-        <div>💀 Derrotados: <span id="kills">0</span></div>
-        <div>🔥 Nível: <span id="level">1</span></div>
-    </div>
-
-    <div class="game-area">
-        <canvas id="gameCanvas" width="900" height="550"></canvas>
-
-        <div id="startScreen" class="overlay">
-            <div class="panel">
-                <h2>⚡ BATALHA DAS ESTRELAS ⚡</h2>
-
-                <p>
-                    Colete as estrelas e derrote os esqueletinhos!
-                </p>
-
-                <p>
-                    🕹️ Mova-se com <b>WASD</b> ou as <b>setas</b>
-                </p>
-
-                <p>
-                    💥 Pressione <b>ESPAÇO</b> para lançar energia
-                </p>
-
-                <button id="startButton">
-                    COMEÇAR
-                </button>
-            </div>
-        </div>
-
-        <div id="gameOverScreen" class="overlay hidden">
-            <div class="panel">
-                <h2>💀 GAME OVER</h2>
-
-                <p>Pontuação: <strong id="finalScore">0</strong></p>
-
-                <p>Esqueletos derrotados:
-                    <strong id="finalKills">0</strong>
-                </p>
-
-                <button id="restartButton">
-                    JOGAR NOVAMENTE
-                </button>
-            </div>
-        </div>
-
-        <div id="winScreen" class="overlay hidden">
-            <div class="panel">
-                <h2>🏆 VOCÊ VENCEU!</h2>
-
-                <p>
-                    Você derrotou todos os inimigos!
-                </p>
-
-                <p>
-                    Pontuação:
-                    <strong id="winScore">0</strong>
-                </p>
-
-                <button id="winRestartButton">
-                    JOGAR NOVAMENTE
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div class="instructions">
-        <span>⬆️ W / ↑</span>
-        <span>⬇️ S / ↓</span>
-        <span>⬅️ A / ←</span>
-        <span>➡️ D / →</span>
-        <span>💥 ESPAÇO = ATAQUE</span>
-    </div>
-
-    <div class="mobile-controls">
-
-        <div class="mobile-row">
-            <button data-key="ArrowUp">⬆️</button>
-        </div>
-
-        <div class="mobile-row">
-            <button data-key="ArrowLeft">⬅️</button>
-            <button data-key="ArrowDown">⬇️</button>
-            <button data-key="ArrowRight">➡️</button>
-        </div>
-
-        <button class="attack-button" data-key=" ">
-            💥 ATAQUE
-        </button>
-
-    </div>
-
+<div id="hud">
+    <span>⭐ Pontos: <b id="score">0</b></span>
+    <span>❤️ Vidas: <b id="lives">3</b></span>
+    <span>💀 Inimigos: <b id="enemyCount">0</b></span>
 </div>
 
-<script src="script.js"></script>
+<canvas id="game" width="800" height="500"></canvas>
+
+<div id="mobile">
+    <div>
+        <button data-key="ArrowUp">⬆️</button>
+    </div>
+    <div>
+        <button data-key="ArrowLeft">⬅️</button>
+        <button data-key="ArrowDown">⬇️</button>
+        <button data-key="ArrowRight">➡️</button>
+    </div>
+    <button id="attack" data-key="Space">💥 ATAQUE</button>
+</div>
+
+<div id="menu">
+    <div class="box">
+        <h2>⚡ BATALHA DAS ESTRELAS ⭐</h2>
+
+        <p>⭐ Pegue as estrelas.</p>
+        <p>💀 Derrote os esqueletos.</p>
+        <p>💥 Use ESPAÇO para atacar.</p>
+        <p>❤️ Você possui 3 vidas.</p>
+
+        <button id="start">COMEÇAR</button>
+    </div>
+</div>
+
+<script>
+/* =====================================================
+   CONFIGURAÇÃO
+===================================================== */
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const scoreText = document.getElementById("score");
+const livesText = document.getElementById("lives");
+const enemyText = document.getElementById("enemyCount");
+
+const menu = document.getElementById("menu");
+const startButton = document.getElementById("start");
+
+let running = false;
+let score = 0;
+let lives = 3;
+
+const keys = {};
+
+let enemies = [];
+let stars = [];
+let attacks = [];
+
+/* =====================================================
+   JOGADOR
+===================================================== */
+
+const player = {
+    x: 380,
+    y: 220,
+    width: 40,
+    height: 55,
+    speed: 5,
+    direction: 1,
+    cooldown: 0,
+    damageCooldown: 0
+};
+
+/* =====================================================
+   TECLADO
+===================================================== */
+
+document.addEventListener("keydown", function(e) {
+
+    if (e.code === "Space") {
+        keys.Space = true;
+        e.preventDefault();
+    } else {
+        keys[e.key] = true;
+    }
+
+});
+
+document.addEventListener("keyup", function(e) {
+
+    if (e.code === "Space") {
+        keys.Space = false;
+    } else {
+        keys[e.key] = false;
+    }
+
+});
+
+/* =====================================================
+   CONTROLES MOBILE
+===================================================== */
+
+document.querySelectorAll("#mobile button").forEach(button => {
+
+    const key = button.dataset.key;
+
+    button.addEventListener("pointerdown", function(e) {
+
+        e.preventDefault();
+        keys[key] = true;
+
+    });
+
+    button.addEventListener("pointerup", function(e) {
+
+        e.preventDefault();
+        keys[key] = false;
+
+    });
+
+    button.addEventListener("pointercancel", function() {
+
+        keys[key] = false;
+
+    });
+
+});
+
+/* =====================================================
+   COMEÇAR
+===================================================== */
+
+startButton.onclick = function() {
+
+    menu.classList.add("hidden");
+
+    score = 0;
+    lives = 3;
+
+    enemies = [];
+    stars = [];
+    attacks = [];
+
+    player.x = 380;
+    player.y = 220;
+    player.cooldown = 0;
+    player.damageCooldown = 0;
+
+    criarInimigos(5);
+    criarEstrelas(5);
+
+    running = true;
+
+    atualizarHUD();
+
+    requestAnimationFrame(loop);
+
+};
+
+/* =====================================================
+   CRIAR ESTRELAS
+===================================================== */
+
+function criarEstrelas(numero) {
+
+    for (let i = 0; i < numero; i++) {
+
+        stars.push({
+            x: Math.random() * 740 + 30,
+            y: Math.random() * 420 + 40,
+            size: 12
+        });
+
+    }
+
+}
+
+/* =====================================================
+   CRIAR INIMIGOS
+===================================================== */
+
+function criarInimigos(numero) {
+
+    for (let i = 0; i < numero; i++) {
+
+        enemies.push({
+
+            x: Math.random() * 740 + 30,
+            y: Math.random() * 400 + 40,
+
+            width: 35,
+            height: 45,
+
+            speed: 1 + Math.random() * 0.8
+
+        });
+
+    }
+
+}
+
+/* =====================================================
+   HUD
+===================================================== */
+
+function atualizarHUD() {
+
+    scoreText.textContent = score;
+    livesText.textContent = lives;
+    enemyText.textContent = enemies.length;
+
+}
+
+/* =====================================================
+   JOGADOR
+===================================================== */
+
+function atualizarJogador() {
+
+    if (keys.ArrowUp || keys.w || keys.W) {
+        player.y -= player.speed;
+    }
+
+    if (keys.ArrowDown || keys.s || keys.S) {
+        player.y += player.speed;
+    }
+
+    if (keys.ArrowLeft || keys.a || keys.A) {
+        player.x -= player.speed;
+        player.direction = -1;
+    }
+
+    if (keys.ArrowRight || keys.d || keys.D) {
+        player.x += player.speed;
+        player.direction = 1;
+    }
+
+    if (keys.Space && player.cooldown <= 0) {
+        atacar();
+    }
+
+    if (player.cooldown > 0) {
+        player.cooldown--;
+    }
+
+    if (player.damageCooldown > 0) {
+        player.damageCooldown--;
+    }
+
+    /* Limites */
+
+    if (player.x < 0) {
+        player.x = 0;
+    }
+
+    if (player.y < 0) {
+        player.y = 0;
+    }
+
+    if (player.x + player.width > canvas.width) {
+        player.x = canvas.width - player.width;
+    }
+
+    if (player.y + player.height > canvas.height) {
+        player.y = canvas.height - player.height;
+    }
+
+}
+
+/* =====================================================
+   ATAQUE
+===================================================== */
+
+function atacar() {
+
+    player.cooldown = 20;
+
+    attacks.push({
+
+        x: player.direction === 1
+            ? player.x + player.width
+            : player.x,
+
+        y: player.y + 25,
+
+        width: 25,
+        height: 15,
+
+        speed: 9 * player.direction
+
+    });
+
+}
+
+/* =====================================================
+   ATUALIZAR ATAQUES
+===================================================== */
+
+function atualizarAtaques() {
+
+    for (let i = attacks.length - 1; i >= 0; i--) {
+
+        const a = attacks[i];
+
+        a.x += a.speed;
+
+        if (a.x < -50 || a.x > canvas.width + 50) {
+
+            attacks.splice(i, 1);
+
+            continue;
+
+        }
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+
+            const enemy = enemies[j];
+
+            if (colide(a, enemy)) {
+
+                enemies.splice(j, 1);
+                attacks.splice(i, 1);
+
+                score += 20;
+
+                atualizarHUD();
+
+                break;
+
+            }
+
+        }
+
+    }
+
+}
+
+/* =====================================================
+   INIMIGOS
+===================================================== */
+
+function atualizarInimigos() {
+
+    for (const enemy of enemies) {
+
+        const dx =
+            player.x - enemy.x;
+
+        const dy =
+            player.y - enemy.y;
+
+        const distancia =
+            Math.sqrt(dx * dx + dy * dy);
+
+        if (distancia > 1) {
+
+            enemy.x +=
+                (dx / distancia) *
+                enemy.speed;
+
+            enemy.y +=
+                (dy / distancia) *
+                enemy.speed;
+
+        }
+
+    }
+
+}
+
+/* =====================================================
+   COLISÕES
+===================================================== */
+
+function verificarColisoes() {
+
+    /* Estrelas */
+
+    for (let i = stars.length - 1; i >= 0; i--) {
+
+        const star = stars[i];
+
+        const dx =
+            player.x + player.width / 2 - star.x;
+
+        const dy =
+            player.y + player.height / 2 - star.y;
+
+        const distancia =
+            Math.sqrt(dx * dx + dy * dy);
+
+        if (distancia < 30) {
+
+            stars.splice(i, 1);
+
+            score += 10;
+
+            stars.push({
+                x: Math.random() * 740 + 30,
+                y: Math.random() * 420 + 40,
+                size: 12
+            });
+
+            atualizarHUD();
+
+        }
+
+    }
+
+    /* Inimigos */
+
+    if (player.damageCooldown <= 0) {
+
+        for (const enemy of enemies) {
+
+            if (colide(player, enemy)) {
+
+                lives--;
+
+                player.damageCooldown = 80;
+
+                player.x = 380;
+                player.y = 220;
+
+                atualizarHUD();
+
+                if (lives <= 0) {
+
+                    gameOver();
+
+                }
+
+                break;
+
+            }
+
+        }
+
+    }
+
+}
+
+/* =====================================================
+   COLISÃO RETANGULAR
+===================================================== */
+
+function colide(a, b) {
+
+    return (
+
+        a.x < b.x + b.width &&
+
+        a.x + a.width > b.x &&
+
+        a.y < b.y + b.height &&
+
+        a.y + a.height > b.y
+
+    );
+
+}
+
+/* =====================================================
+   DESENHAR FUNDO
+===================================================== */
+
+function desenharFundo() {
+
+    ctx.fillStyle = "#080b2d";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    /* Lua */
+
+    ctx.fillStyle = "#fff4b0";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        700,
+        70,
+        35,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    /* Estrelas do céu */
+
+    for (let i = 0; i < 60; i++) {
+
+        const x = (i * 137) % canvas.width;
+        const y = (i * 71) % canvas.height;
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fillRect(
+            x,
+            y,
+            2,
+            2
+        );
+
+    }
+
+}
+
+/* =====================================================
+   DESENHAR GOKU
+===================================================== */
+
+function desenharGoku() {
+
+    const x = player.x;
+    const y = player.y;
+
+    ctx.save();
+
+    /* Aura */
+
+    ctx.fillStyle = "rgba(255,200,0,0.18)";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x + 20,
+        y + 27,
+        35,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    /* Corpo */
+
+    ctx.fillStyle = "#f57c00";
+
+    ctx.fillRect(
+        x + 7,
+        y + 25,
+        26,
+        28
+    );
+
+    /* Faixa azul */
+
+    ctx.fillStyle = "#1565c0";
+
+    ctx.fillRect(
+        x + 7,
+        y + 27,
+        26,
+        7
+    );
+
+    /* Cabeça */
+
+    ctx.fillStyle = "#ffc09f";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x + 20,
+        y + 16,
+        15,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    /* Cabelo */
+
+    ctx.fillStyle = "#111";
+
+    ctx.beginPath();
+
+    ctx.moveTo(x + 5, y + 14);
+
+    ctx.lineTo(x + 8, y);
+    ctx.lineTo(x + 14, y + 8);
+    ctx.lineTo(x + 18, y - 7);
+    ctx.lineTo(x + 23, y + 8);
+    ctx.lineTo(x + 31, y - 4);
+    ctx.lineTo(x + 32, y + 10);
+    ctx.lineTo(x + 38, y + 5);
+    ctx.lineTo(x + 34, y + 18);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+    /* Olhos */
+
+    ctx.fillStyle = "#000";
+
+    ctx.fillRect(x + 12, y + 15, 3, 3);
+    ctx.fillRect(x + 25, y + 15, 3, 3);
+
+    /* Braços */
+
+    ctx.fillStyle = "#f57c00";
+
+    ctx.fillRect(
+        x,
+        y + 30,
+        8,
+        18
+    );
+
+    ctx.fillRect(
+        x + 32,
+        y + 30,
+        8,
+        18
+    );
+
+    /* Mãos */
+
+    ctx.fillStyle = "#ffc09f";
+
+    ctx.beginPath();
+
+    ctx.arc(x + 4, y + 49, 5, 0, Math.PI * 2);
+    ctx.arc(x + 36, y + 49, 5, 0, Math.PI * 2);
+
+    ctx.fill();
+
+    /* Pernas */
+
+    ctx.fillStyle = "#1565c0";
+
+    ctx.fillRect(x + 8, y + 52, 10, 8);
+    ctx.fillRect(x + 22, y + 52, 10, 8);
+
+    /* Piscar quando leva dano */
+
+    if (
+        player.damageCooldown > 0 &&
+        Math.floor(player.damageCooldown / 5) % 2 === 0
+    ) {
+
+        ctx.fillStyle = "rgba(255,255,255,.45)";
+
+        ctx.fillRect(
+            x,
+            y,
+            player.width,
+            player.height
+        );
+
+    }
+
+    ctx.restore();
+
+}
+
+/* =====================================================
+   DESENHAR ESQUELETOS
+===================================================== */
+
+function desenharInimigos() {
+
+    for (const enemy of enemies) {
+
+        const x = enemy.x;
+        const y = enemy.y;
+
+        /* Cabeça */
+
+        ctx.fillStyle = "#eeeeee";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x + 17,
+            y + 13,
+            13,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        /* Olhos */
+
+        ctx.fillStyle = "#ff0000";
+
+        ctx.beginPath();
+
+        ctx.arc(x + 12, y + 12, 3, 0, Math.PI * 2);
+        ctx.arc(x + 22, y + 12, 3, 0, Math.PI * 2);
+
+        ctx.fill();
+
+        /* Corpo */
+
+        ctx.strokeStyle = "#eeeeee";
+        ctx.lineWidth = 5;
+
+        ctx.beginPath();
+
+        ctx.moveTo(x + 17, y + 26);
+        ctx.lineTo(x + 17, y + 40);
+
+        ctx.moveTo(x + 17, y + 29);
+        ctx.lineTo(x + 3, y + 37);
+
+        ctx.moveTo(x + 17, y + 29);
+        ctx.lineTo(x + 31, y + 37);
+
+        ctx.moveTo(x + 17, y + 40);
+        ctx.lineTo(x + 7, y + 49);
+
+        ctx.moveTo(x + 17, y + 40);
+        ctx.lineTo(x + 27, y + 49);
+
+        ctx.stroke();
+
+    }
+
+}
+
+/* =====================================================
+   DESENHAR ESTRELAS
+===================================================== */
+
+function desenharEstrelas() {
+
+    for (const star of stars) {
+
+        ctx.fillStyle = "#ffd000";
+
+        ctx.shadowColor = "#ffd000";
+        ctx.shadowBlur = 15;
+
+        ctx.beginPath();
+
+        for (let i = 0; i < 10; i++) {
+
+            const angulo =
+                -Math.PI / 2 +
+                i * Math.PI / 5;
+
+            const raio =
+                i % 2 === 0
+                    ? star.size
+                    : star.size * 0.4;
+
+            const x =
+                star.x +
+                Math.cos(angulo) * raio;
+
+            const y =
+                star.y +
+                Math.sin(angulo) * raio;
+
+            if (i === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+
+        }
+
+        ctx.closePath();
+
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+
+    }
+
+}
+
+/* =====================================================
+   DESENHAR ATAQUES
+===================================================== */
+
+function desenharAtaques() {
+
+    for (const attack of attacks) {
+
+        ctx.fillStyle = "#00eaff";
+
+        ctx.shadowColor = "#00ffff";
+        ctx.shadowBlur = 20;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            attack.x,
+            attack.y,
+            10,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+
+    }
+
+}
+
+/* =====================================================
+   DESENHAR
+===================================================== */
+
+function desenhar() {
+
+    desenharFundo();
+
+    desenharEstrelas();
+
+    desenharInimigos();
+
+    desenharAtaques();
+
+    desenharGoku();
+
+}
+
+/* =====================================================
+   GAME OVER
+===================================================== */
+
+function gameOver() {
+
+    running = false;
+
+    menu.classList.remove("hidden");
+
+    document.querySelector("#menu .box").innerHTML = `
+
+        <h2>💀 GAME OVER</h2>
+
+        <p>⭐ Pontos: <b>${score}</b></p>
+
+        <p>💀 Esqueletos derrotados!</p>
+
+        <button id="restart">
+            JOGAR NOVAMENTE
+        </button>
+
+    `;
+
+    document.getElementById("restart").onclick = function() {
+
+        location.reload();
+
+    };
+
+}
+
+/* =====================================================
+   LOOP PRINCIPAL
+===================================================== */
+
+function loop() {
+
+    if (!running) {
+        return;
+    }
+
+    atualizarJogador();
+
+    atualizarInimigos();
+
+    atualizarAtaques();
+
+    verificarColisoes();
+
+    desenhar();
+
+    requestAnimationFrame(loop);
+
+}
+
+/* =====================================================
+   DESENHO INICIAL
+===================================================== */
+
+desenhar();
+
+</script>
 
 </body>
 </html>
