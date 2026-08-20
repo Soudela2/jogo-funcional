@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pegue as Estrelas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="game-container">
+
+        <h1>⭐ Pegue as Estrelas</h1>
+
+        <div class="hud">
+            <span>Pontos: <strong id="score">0</strong></span>
+            <span>Vidas: <strong id="lives">3</strong></span>
+            <span>Nível: <strong id="level">1</strong></span>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+        <div id="startScreen" class="screen">
+            <h2>⭐ Pegue as Estrelas</h2>
+            <p>Mova o personagem e pegue o máximo de estrelas.</p>
+            <p>⚠️ Evite os inimigos!</p>
+            <button id="startButton">Começar Jogo</button>
+        </div>
+
+        <div id="gameOverScreen" class="screen hidden">
+            <h2>💀 Game Over</h2>
+            <p>Sua pontuação: <strong id="finalScore">0</strong></p>
+            <button id="restartButton">Jogar Novamente</button>
+        </div>
+
+        <div class="controls">
+            <p>Controles:</p>
+            <span>⬅️ A / ←</span>
+            <span>⬆️ W / ↑</span>
+            <span>⬇️ S / ↓</span>
+            <span>➡️ D / →</span>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
